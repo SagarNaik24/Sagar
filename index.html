@@ -1,1 +1,585 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel AI - Photo Studio</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #0c0d14;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 6%;
+  border-bottom: 1px solid #252633;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.logo span {
+  color: #a78bfa;
+}
+
+.version {
+  font-size: 11px;
+  color: #b9a6ff;
+  background: #28203f;
+  padding: 7px 12px;
+  border-radius: 20px;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 35px 18px;
+}
+
+.heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.heading h1 {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.heading h1 span {
+  color: #a78bfa;
+}
+
+.heading p {
+  color: #999bad;
+  font-size: 14px;
+}
+
+.upload-area {
+  border: 2px dashed #555071;
+  background: #151622;
+  border-radius: 18px;
+  padding: 35px 15px;
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: 25px;
+}
+
+.upload-area:hover {
+  border-color: #a78bfa;
+}
+
+.upload-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+}
+
+.upload-area h3 {
+  margin-bottom: 8px;
+}
+
+.upload-area p {
+  color: #9698aa;
+  font-size: 13px;
+}
+
+.upload-area button {
+  margin-top: 17px;
+}
+
+button {
+  background: #8b5cf6;
+  color: white;
+  border: none;
+  padding: 11px 17px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #7443db;
+}
+
+button.secondary {
+  background: #292a3a;
+}
+
+button.secondary:hover {
+  background: #3a3b50;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 20px;
+}
+
+.preview {
+  background: #151622;
+  border: 1px solid #292a3a;
+  border-radius: 15px;
+  padding: 15px;
+  min-height: 380px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.preview img {
+  max-width: 100%;
+  max-height: 520px;
+  object-fit: contain;
+  display: none;
+}
+
+.empty {
+  text-align: center;
+  color: #77798c;
+}
+
+.empty div {
+  font-size: 45px;
+  margin-bottom: 10px;
+}
+
+.tools {
+  background: #151622;
+  border: 1px solid #292a3a;
+  border-radius: 15px;
+  padding: 18px;
+}
+
+.tools h3 {
+  margin-bottom: 18px;
+}
+
+.tool-group {
+  margin-bottom: 19px;
+}
+
+.tool-group label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 9px;
+  color: #c4c4d2;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: #a78bfa;
+}
+
+input[type=number] {
+  width: 100%;
+  padding: 9px;
+  border-radius: 7px;
+  background: #252637;
+  color: white;
+  border: 1px solid #44465b;
+  margin-bottom: 8px;
+}
+
+select {
+  width: 100%;
+  padding: 10px;
+  background: #252637;
+  color: white;
+  border: 1px solid #44465b;
+  border-radius: 7px;
+}
+
+.ai-box {
+  margin-top: 25px;
+  padding: 22px;
+  background: linear-gradient(135deg,#241a3e,#171d35);
+  border: 1px solid #5d438b;
+  border-radius: 15px;
+}
+
+.ai-box h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.ai-box p {
+  font-size: 13px;
+  color: #b9b5cc;
+  margin-bottom: 15px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 85px;
+  padding: 12px;
+  background: #10111d;
+  border: 1px solid #51436e;
+  border-radius: 9px;
+  color: white;
+  resize: vertical;
+  font-family: Arial;
+}
+
+.ai-box button {
+  margin-top: 12px;
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #77798c;
+  font-size: 12px;
+}
+
+@media(max-width:750px) {
+  .editor {
+    grid-template-columns: 1fr;
+  }
+
+  .heading h1 {
+    font-size: 26px;
+  }
+
+  .preview {
+    min-height: 250px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">PIXEL <span>AI ✦</span></div>
+  <div class="version">PHOTO STUDIO V1.0</div>
+</header>
+
+<main>
+
+  <section class="heading">
+    <h1>Transform Your <span>Photos</span></h1>
+    <p>Your creative photo editing studio.</p>
+  </section>
+
+  <label class="upload-area" for="upload">
+    <div class="upload-icon">📸</div>
+    <h3>Upload your photo</h3>
+    <p>Choose JPG, PNG or WEBP images</p>
+    <button type="button">Choose Image</button>
+  </label>
+
+  <input type="file" id="upload" accept="image/*" hidden>
+
+  <section class="editor">
+
+    <div>
+      <div class="preview">
+        <div class="empty" id="empty">
+          <div>🖼️</div>
+          Your photo will appear here
+        </div>
+        <img id="photo" alt="Your uploaded photo">
+      </div>
+
+      <div class="actions">
+        <button class="secondary" onclick="rotatePhoto()">↻ Rotate</button>
+        <button class="secondary" onclick="resetPhoto()">↺ Reset</button>
+        <button onclick="downloadPhoto()">⬇ Download</button>
+      </div>
+    </div>
+
+    <div class="tools">
+
+      <h3>✦ Editing Tools</h3>
+
+      <div class="tool-group">
+        <label>Brightness</label>
+        <input type="range" id="brightness"
+          min="0" max="200" value="100">
+      </div>
+
+      <div class="tool-group">
+        <label>Contrast</label>
+        <input type="range" id="contrast"
+          min="0" max="200" value="100">
+      </div>
+
+      <div class="tool-group">
+        <label>Saturation</label>
+        <input type="range" id="saturation"
+          min="0" max="200" value="100">
+      </div>
+
+      <div class="tool-group">
+        <label>Blur</label>
+        <input type="range" id="blur"
+          min="0" max="10" value="0">
+      </div>
+
+      <div class="tool-group">
+        <label>Photo Filter</label>
+        <select id="filter">
+          <option value="none">Original</option>
+          <option value="grayscale(100%)">Black & White</option>
+          <option value="sepia(100%)">Vintage</option>
+          <option value="saturate(180%)">Vibrant</option>
+          <option value="contrast(130%)">Cinematic</option>
+          <option value="brightness(115%)">Bright</option>
+        </select>
+      </div>
+
+      <div class="tool-group">
+        <label>Resize Width (pixels)</label>
+        <input type="number" id="width" placeholder="Width">
+      </div>
+
+      <div class="tool-group">
+        <label>Resize Height (pixels)</label>
+        <input type="number" id="height" placeholder="Height">
+      </div>
+
+      <button class="secondary" onclick="applyResize()">
+        Apply Resize
+      </button>
+
+    </div>
+
+  </section>
+
+  <section class="ai-box">
+    <h2>✦ AI Photo Editor</h2>
+    <p>Describe how you want to transform your photo.</p>
+
+    <textarea id="prompt"
+      placeholder="Example: Remove the background and replace it with a beautiful beach sunset..."></textarea>
+
+    <button onclick="aiMessage()">
+      ✨ Generate AI Edit
+    </button>
+
+    <p id="aiStatus" style="margin-top:12px;"></p>
+  </section>
+
+</main>
+
+<footer>
+  PIXEL AI STUDIO · Create something beautiful.
+</footer>
+
+<script>
+const upload = document.getElementById("upload");
+const photo = document.getElementById("photo");
+const empty = document.getElementById("empty");
+
+let originalImage = null;
+let rotation = 0;
+let customWidth = null;
+let customHeight = null;
+
+upload.addEventListener("change", function(e) {
+  const file = e.target.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+    originalImage = event.target.result;
+    photo.src = originalImage;
+    photo.style.display = "block";
+    empty.style.display = "none";
+
+    rotation = 0;
+    customWidth = null;
+    customHeight = null;
+
+    resetPhoto();
+  };
+
+  reader.readAsDataURL(file);
+});
+
+const controls = [
+  "brightness",
+  "contrast",
+  "saturation",
+  "blur"
+];
+
+controls.forEach(id => {
+  document.getElementById(id).addEventListener("input", updatePhoto);
+});
+
+document.getElementById("filter")
+  .addEventListener("change", updatePhoto);
+
+function updatePhoto() {
+  if (!originalImage) return;
+
+  const brightness = document.getElementById("brightness").value;
+  const contrast = document.getElementById("contrast").value;
+  const saturation = document.getElementById("saturation").value;
+  const blur = document.getElementById("blur").value;
+  const filter = document.getElementById("filter").value;
+
+  photo.style.filter =
+    `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%) blur(${blur}px) ${filter}`;
+
+  photo.style.transform = `rotate(${rotation}deg)`;
+}
+
+function rotatePhoto() {
+  if (!originalImage) {
+    alert("Upload a photo first.");
+    return;
+  }
+
+  rotation = (rotation + 90) % 360;
+  updatePhoto();
+}
+
+function resetPhoto() {
+  if (!originalImage) return;
+
+  controls.forEach(id => {
+    const el = document.getElementById(id);
+    el.value = id === "blur" ? 0 : 100;
+  });
+
+  document.getElementById("filter").value = "none";
+
+  rotation = 0;
+  customWidth = null;
+  customHeight = null;
+
+  updatePhoto();
+}
+
+function applyResize() {
+  if (!originalImage) {
+    alert("Upload a photo first.");
+    return;
+  }
+
+  const w = parseInt(document.getElementById("width").value);
+  const h = parseInt(document.getElementById("height").value);
+
+  if (!w || !h || w < 1 || h < 1 || w > 10000 || h > 10000) {
+    alert("Enter valid width and height (1–10000 pixels).");
+    return;
+  }
+
+  customWidth = w;
+  customHeight = h;
+
+  alert("Resize settings applied. Download to save the resized image.");
+}
+
+function downloadPhoto() {
+  if (!originalImage) {
+    alert("Please upload a photo first.");
+    return;
+  }
+
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  const img = new Image();
+
+  img.onload = function() {
+    let w = customWidth || img.naturalWidth;
+    let h = customHeight || img.naturalHeight;
+
+    if (rotation % 180 !== 0) {
+      canvas.width = h;
+      canvas.height = w;
+    } else {
+      canvas.width = w;
+      canvas.height = h;
+    }
+
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(rotation * Math.PI / 180);
+
+    const brightness = document.getElementById("brightness").value;
+    const contrast = document.getElementById("contrast").value;
+    const saturation = document.getElementById("saturation").value;
+    const blur = document.getElementById("blur").value;
+    const filter = document.getElementById("filter").value;
+
+    ctx.filter =
+      `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%) blur(${blur}px) ${filter}`;
+
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+
+    canvas.toBlob(function(blob) {
+      if (!blob) {
+        alert("Could not create image. Try a smaller image.");
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+
+      a.href = url;
+      a.download = "pixel-ai-edited.png";
+      a.click();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, "image/png");
+  };
+
+  img.src = originalImage;
+}
+
+function aiMessage() {
+  const prompt = document.getElementById("prompt").value.trim();
+  const status = document.getElementById("aiStatus");
+
+  if (!originalImage) {
+    status.textContent = "Please upload a photo first.";
+    return;
+  }
+
+  if (!prompt) {
+    status.textContent = "Please describe your desired edit.";
+    return;
+  }
+
+  status.textContent =
+    "AI editing is not connected yet. This feature will be activated in the next version.";
+}
+</script>
+
+</body>
+</html>
+
