@@ -563,7 +563,8 @@ function downloadPhoto() {
   img.src = originalImage;
 }
 
-function aiMessage() {
+
+async function aiMessage() {
   const prompt = document.getElementById("prompt").value.trim();
   const status = document.getElementById("aiStatus");
 
@@ -577,9 +578,32 @@ function aiMessage() {
     return;
   }
 
-  status.textContent =
-    "AI editing is not connected yet. This feature will be activated in the next version.";
+  if (!window.puter) {
+    status.textContent = "Puter.js did not load. Please refresh the page.";
+    return;
+  }
+
+  status.textContent = "Connecting to Puter AI...";
+
+  try {
+    const result = await puter.ai.txt2img(prompt, {
+      input_image: originalImage,
+      test_mode: true
+    });
+
+    photo.src = result.src;
+    photo.style.display = "block";
+    empty.style.display = "none";
+
+    status.textContent =
+      "Connection test successful! This is a sample image, not your actual AI edit.";
+  } catch (error) {
+    console.error(error);
+    status.textContent =
+      "Connection failed: " + (error.message || "Please try again.");
+  }
 }
+
 </script>
 
 </body>
