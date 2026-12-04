@@ -1,641 +1,321 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pixel AI - Photo Studio</title>
-  
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PIXEL – Photo Text Editor</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  background: #0c0d14;
-  color: #fff;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
-}
-
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 6%;
-  border-bottom: 1px solid #252633;
-}
-
-.logo {
-  font-size: 23px;
-  font-weight: bold;
-}
-
-.logo span {
-  color: #a78bfa;
-}
-
-.version {
-  font-size: 11px;
-  color: #b9a6ff;
-  background: #28203f;
-  padding: 7px 12px;
-  border-radius: 20px;
-}
-
-main {
-  max-width: 1100px;
-  margin: auto;
-  padding: 35px 18px;
-}
-
-.heading {
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-.heading h1 {
-  font-size: 32px;
-  margin-bottom: 10px;
-}
-
-.heading h1 span {
-  color: #a78bfa;
-}
-
-.heading p {
-  color: #999bad;
-  font-size: 14px;
-}
-
-.upload-area {
-  border: 2px dashed #555071;
-  background: #151622;
-  border-radius: 18px;
-  padding: 35px 15px;
-  text-align: center;
-  cursor: pointer;
-  margin-bottom: 25px;
-}
-
-.upload-area:hover {
-  border-color: #a78bfa;
-}
-
-.upload-icon {
-  font-size: 40px;
-  margin-bottom: 12px;
-}
-
-.upload-area h3 {
-  margin-bottom: 8px;
-}
-
-.upload-area p {
-  color: #9698aa;
-  font-size: 13px;
-}
-
-.upload-area button {
-  margin-top: 17px;
-}
-
-button {
-  background: #8b5cf6;
-  color: white;
-  border: none;
-  padding: 11px 17px;
-  border-radius: 9px;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-button:hover {
-  background: #7443db;
-}
-
-button.secondary {
-  background: #292a3a;
-}
-
-button.secondary:hover {
-  background: #3a3b50;
-}
-
-.editor {
-  display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: 20px;
-}
-
-.preview {
-  background: #151622;
-  border: 1px solid #292a3a;
-  border-radius: 15px;
-  padding: 15px;
-  min-height: 380px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-}
-
-.preview img {
-  max-width: 100%;
-  max-height: 520px;
-  object-fit: contain;
-  display: none;
-}
-
-.empty {
-  text-align: center;
-  color: #77798c;
-}
-
-.empty div {
-  font-size: 45px;
-  margin-bottom: 10px;
-}
-
-.tools {
-  background: #151622;
-  border: 1px solid #292a3a;
-  border-radius: 15px;
-  padding: 18px;
-}
-
-.tools h3 {
-  margin-bottom: 18px;
-}
-
-.tool-group {
-  margin-bottom: 19px;
-}
-
-.tool-group label {
-  display: block;
-  font-size: 13px;
-  margin-bottom: 9px;
-  color: #c4c4d2;
-}
-
-input[type=range] {
-  width: 100%;
-  accent-color: #a78bfa;
-}
-
-input[type=number] {
-  width: 100%;
-  padding: 9px;
-  border-radius: 7px;
-  background: #252637;
-  color: white;
-  border: 1px solid #44465b;
-  margin-bottom: 8px;
-}
-
-select {
-  width: 100%;
-  padding: 10px;
-  background: #252637;
-  color: white;
-  border: 1px solid #44465b;
-  border-radius: 7px;
-}
-
-.ai-box {
-  margin-top: 25px;
-  padding: 22px;
-  background: linear-gradient(135deg,#241a3e,#171d35);
-  border: 1px solid #5d438b;
-  border-radius: 15px;
-}
-
-.ai-box h2 {
-  font-size: 20px;
-  margin-bottom: 8px;
-}
-
-.ai-box p {
-  font-size: 13px;
-  color: #b9b5cc;
-  margin-bottom: 15px;
-}
-
-textarea {
-  width: 100%;
-  min-height: 85px;
-  padding: 12px;
-  background: #10111d;
-  border: 1px solid #51436e;
-  border-radius: 9px;
-  color: white;
-  resize: vertical;
-  font-family: Arial;
-}
-
-.ai-box button {
-  margin-top: 12px;
-  width: 100%;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 15px;
-}
-
-footer {
-  text-align: center;
-  padding: 30px;
-  color: #77798c;
-  font-size: 12px;
-}
-
-@media(max-width:750px) {
-  .editor {
-    grid-template-columns: 1fr;
-  }
-
-  .heading h1 {
-    font-size: 26px;
-  }
-
-  .preview {
-    min-height: 250px;
-  }
-}
+:root{--purple:#5145e8;--blue:#1769e8;--bg:#f5f5ff;--ink:#20212a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{text-align:center;padding:18px 12px 12px}
+header h2{font-size:20px;margin:0 0 5px}
+header p{font-size:12px;color:#777;margin:0}
+main{max-width:900px;margin:auto;padding:12px 14px 110px}
+.panel{background:white;border-radius:16px;padding:16px;box-shadow:0 3px 18px #2221}
+#uploadPage{text-align:center;margin-top:28px}
+.uploadBox{border:2px dashed #aaa7ee;border-radius:16px;padding:36px 16px;background:#fafaff}
+.uploadBox .big{font-size:42px;margin-bottom:12px}
+button,.fileButton{border:0;border-radius:10px;padding:12px 17px;font-size:14px;font-weight:600;cursor:pointer}
+.primary{background:var(--purple);color:white}
+.secondary{background:#f0efff;color:#4036c9}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{display:none}
+#editorPage{display:none}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+#canvasWrap{position:relative;margin:0 auto;background:#eee;max-width:100%;width:max-content;box-shadow:0 2px 12px #0002;touch-action:pan-y}
+#photoCanvas{display:block;max-width:100%;height:auto;max-height:68vh;object-fit:contain;touch-action:pan-y}
+#hitLayer{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#status{font-size:13px;color:#666;margin:10px 0;text-align:center}
+#progress{height:6px;background:#e8e7f6;border-radius:9px;overflow:hidden;margin:8px 0}
+#progressBar{height:100%;width:0;background:var(--purple);transition:width .2s}
+#contextMenu{display:none;position:fixed;z-index:20;background:white;box-shadow:0 5px 25px #0003;border-radius:8px;padding:8px;gap:18px;align-items:center;max-width:95vw}
+#contextMenu button{background:transparent;color:#222;padding:8px 5px;font-weight:500}
+#editPanel{display:none;position:fixed;z-index:30;left:12px;right:12px;bottom:18px;background:white;border-radius:16px;padding:14px;box-shadow:0 5px 30px #0004}
+#editPanel textarea{width:100%;min-height:56px;border:1px solid #ccc;border-radius:9px;padding:10px;font:16px Arial;resize:vertical}
+#editPanel .row{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.small{font-size:12px;color:#777}
+#bottomBar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:12px max(12px,env(safe-area-inset-left));display:none;justify-content:center;gap:8px;box-shadow:0 -3px 16px #0001;z-index:10}
+#bottomBar button{font-size:12px;padding:11px 14px}
+#addTextBtn{display:none}
+#toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:9px 14px;border-radius:20px;font-size:12px;display:none;z-index:50}
+@media(min-width:700px){main{padding-top:24px}#photoCanvas{max-height:75vh}#editPanel{left:auto;right:24px;width:360px}}
 </style>
-
-  <script src="https://js.puter.com/v2/"></script>
 </head>
-
 <body>
-
-<header>
-  <div class="logo">PIXEL <span>AI ✦</span></div>
-  <div class="version">PHOTO STUDIO V1.0</div>
-</header>
-
+<header><h2>PIXEL Photo Text Editor</h2><p>Upload an image, select its words and edit them directly</p></header>
 <main>
+<section id="uploadPage" class="panel">
+  <div class="uploadBox">
+    <div class="big">▧</div>
+    <h3>Upload your image</h3>
+    <p class="small">Choose a JPG, PNG or WebP image from your device.</p>
+    <label class="fileButton primary" for="imageInput">Choose image</label>
+    <input id="imageInput" type="file" accept="image/*">
+  </div>
+</section>
 
-  <section class="heading">
-    <h1>Transform Your <span>Photos</span></h1>
-    <p>Your creative photo editing studio.</p>
-  </section>
-
-  <label class="upload-area" for="upload">
-    <div class="upload-icon">📸</div>
-    <h3>Upload your photo</h3>
-    <p>Choose JPG, PNG or WEBP images</p>
-    <button type="button">Choose Image</button>
-  </label>
-
-  <input type="file" id="upload" accept="image/*" hidden>
-
-  <section class="editor">
-
-    <div>
-      <div class="preview">
-        <div class="empty" id="empty">
-          <div>🖼️</div>
-          Your photo will appear here
-        </div>
-        <img id="photo" alt="Your uploaded photo">
-      </div>
-
-      <div class="actions">
-        <button class="secondary" onclick="rotatePhoto()">↻ Rotate</button>
-        <button class="secondary" onclick="resetPhoto()">↺ Reset</button>
-        <button onclick="downloadPhoto()">⬇ Download</button>
-      </div>
-    </div>
-
-    <div class="tools">
-
-      <h3>✦ Editing Tools</h3>
-
-      <div class="tool-group">
-        <label>Brightness</label>
-        <input type="range" id="brightness"
-          min="0" max="200" value="100">
-      </div>
-
-      <div class="tool-group">
-        <label>Contrast</label>
-        <input type="range" id="contrast"
-          min="0" max="200" value="100">
-      </div>
-
-      <div class="tool-group">
-        <label>Saturation</label>
-        <input type="range" id="saturation"
-          min="0" max="200" value="100">
-      </div>
-
-      <div class="tool-group">
-        <label>Blur</label>
-        <input type="range" id="blur"
-          min="0" max="10" value="0">
-      </div>
-
-      <div class="tool-group">
-        <label>Photo Filter</label>
-        <select id="filter">
-          <option value="none">Original</option>
-          <option value="grayscale(100%)">Black & White</option>
-          <option value="sepia(100%)">Vintage</option>
-          <option value="saturate(180%)">Vibrant</option>
-          <option value="contrast(130%)">Cinematic</option>
-          <option value="brightness(115%)">Bright</option>
-        </select>
-      </div>
-
-      <div class="tool-group">
-        <label>Resize Width (pixels)</label>
-        <input type="number" id="width" placeholder="Width">
-      </div>
-
-      <div class="tool-group">
-        <label>Resize Height (pixels)</label>
-        <input type="number" id="height" placeholder="Height">
-      </div>
-
-      <button class="secondary" onclick="applyResize()">
-        Apply Resize
-      </button>
-
-    </div>
-
-  </section>
-
-  <section class="ai-box">
-    <h2>✦ AI Photo Editor</h2>
-    <p>Describe how you want to transform your photo.</p>
-
-    <textarea id="prompt"
-      placeholder="Example: Remove the background and replace it with a beautiful beach sunset..."></textarea>
-
-    <button onclick="aiMessage()">
-      ✨ Generate AI Edit
-    </button>
-
-    <p id="aiStatus" style="margin-top:12px;"></p>
-  </section>
-
+<section id="editorPage">
+  <div class="toolbar">
+    <button class="secondary" id="backBtn">← New image</button>
+    <button class="secondary" id="analyseBtn">Analyse text</button>
+    <button class="secondary" id="addTextBtn">＋ Add text</button>
+    <span class="small" id="wordCount"></span>
+  </div>
+  <div id="progress"><div id="progressBar"></div></div>
+  <div id="status">Upload an image to begin.</div>
+  <div id="canvasWrap"><canvas id="photoCanvas"></canvas><canvas id="hitLayer"></canvas></div>
+  <p class="small" style="text-align:center">Only detected text regions are selectable. Tap a word to open its options.</p>
+</section>
 </main>
 
-<footer>
-  PIXEL AI STUDIO · Create something beautiful.
-</footer>
+<div id="contextMenu">
+  <button id="editAction">Edit</button>
+  <button id="removeAction">Remove</button>
+  <button id="copyAction">Copy</button>
+  <button id="selectAllAction">Select all</button>
+</div>
+
+<div id="editPanel">
+  <div style="font-weight:700;margin-bottom:8px">Edit selected text</div>
+  <textarea id="textInput" autocomplete="off" spellcheck="false"></textarea>
+  <div class="row">
+    <button class="primary" id="closeEdit">Close</button>
+    <button class="secondary" id="restoreText">Restore original</button>
+  </div>
+  <p class="small">Your changes are previewed on the image while you type.</p>
+</div>
+
+<div id="bottomBar">
+  <button class="secondary" id="undoBtn" disabled>Undo</button>
+  <button class="secondary" id="newImageBtn">New image</button>
+  <button class="primary" id="downloadBtn">Download image</button>
+</div>
+<div id="toast"></div>
 
 <script>
-const upload = document.getElementById("upload");
-const photo = document.getElementById("photo");
-const empty = document.getElementById("empty");
+(() => {
+const $ = id => document.getElementById(id);
+const uploadPage=$('uploadPage'), editorPage=$('editorPage');
+const canvas=$('photoCanvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+const hit=$('hitLayer'), hctx=hit.getContext('2d');
+const input=$('imageInput');
+let image=new Image(), words=[], selected=[], removed=[], history=[], currentScale=1;
+let sourceURL=null, ocrReady=false, editing=false, dragMode=null, dragStart=null;
+let originalImageData=null, lastPointerTime=0;
 
-let originalImage = null;
-let rotation = 0;
-let customWidth = null;
-let customHeight = null;
-
-upload.addEventListener("change", function(e) {
-  const file = e.target.files[0];
-
-  if (!file) return;
-
-  if (!file.type.startsWith("image/")) {
-    alert("Please select an image.");
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = function(event) {
-    originalImage = event.target.result;
-    photo.src = originalImage;
-    photo.style.display = "block";
-    empty.style.display = "none";
-
-    rotation = 0;
-    customWidth = null;
-    customHeight = null;
-
-    resetPhoto();
-  };
-
-  reader.readAsDataURL(file);
-});
-
-const controls = [
-  "brightness",
-  "contrast",
-  "saturation",
-  "blur"
-];
-
-controls.forEach(id => {
-  document.getElementById(id).addEventListener("input", updatePhoto);
-});
-
-document.getElementById("filter")
-  .addEventListener("change", updatePhoto);
-
-function updatePhoto() {
-  if (!originalImage) return;
-
-  const brightness = document.getElementById("brightness").value;
-  const contrast = document.getElementById("contrast").value;
-  const saturation = document.getElementById("saturation").value;
-  const blur = document.getElementById("blur").value;
-  const filter = document.getElementById("filter").value;
-
-  photo.style.filter =
-    `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%) blur(${blur}px) ${filter}`;
-
-  photo.style.transform = `rotate(${rotation}deg)`;
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',1900)}
+function snapshot(){history.push(JSON.stringify(words.map(w=>({text:w.text,deleted:w.deleted||false,changed:w.changed||false}))));if(history.length>30)history.shift();$('undoBtn').disabled=false}
+function setStatus(s){$('status').textContent=s}
+function setProgress(n){$('progressBar').style.width=n+'%'}
+function loadImage(file){
+ if(!file)return;
+ if(!file.type.startsWith('image/')){toast('Please choose an image file');return}
+ const reader=new FileReader();
+ reader.onload=e=>{image.onload=()=>{
+   canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+   hit.width=canvas.width;hit.height=canvas.height;
+   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0);
+   originalImageData=ctx.getImageData(0,0,canvas.width,canvas.height);
+   words=[];selected=[];removed=[];history=[];ocrReady=false;
+   uploadPage.style.display='none';editorPage.style.display='block';$('bottomBar').style.display='flex';
+   $('addTextBtn').style.display='none';$('wordCount').textContent='';
+   setStatus('Image ready. Tap Analyse text to detect words.');setProgress(0);drawHitLayer();fitCanvas();
+ };image.src=e.target.result};
+ reader.readAsDataURL(file);
 }
-
-function rotatePhoto() {
-  if (!originalImage) {
-    alert("Upload a photo first.");
-    return;
-  }
-
-  rotation = (rotation + 90) % 360;
-  updatePhoto();
+function fitCanvas(){
+ const maxW=Math.min(window.innerWidth-28,860);
+ currentScale=Math.min(1,maxW/canvas.width,window.innerHeight*.68/canvas.height);
+ const w=Math.round(canvas.width*currentScale),h=Math.round(canvas.height*currentScale);
+ canvas.style.width=w+'px';canvas.style.height=h+'px';hit.style.width=w+'px';hit.style.height=h+'px';
 }
+window.addEventListener('resize',()=>{if(editorPage.style.display!=='none')fitCanvas()});
+input.addEventListener('change',e=>loadImage(e.target.files[0]));
+$('backBtn').onclick=$('newImageBtn').onclick=()=>{input.value='';editorPage.style.display='none';uploadPage.style.display='block';$('bottomBar').style.display='none';$('contextMenu').style.display='none';$('editPanel').style.display='none'};
+$('analyseBtn').onclick=analyse;
 
-function resetPhoto() {
-  if (!originalImage) return;
-
-  controls.forEach(id => {
-    const el = document.getElementById(id);
-    el.value = id === "blur" ? 0 : 100;
+async function analyse(){
+ if(!image.src)return;
+ $('analyseBtn').disabled=true;setStatus('Loading text recognition…');setProgress(3);
+ try{
+  const result=await Tesseract.recognize(image.src,'eng',{
+   logger:m=>{if(m.status==='recognizing text'){setStatus('Recognising words… '+Math.round((m.progress||0)*100)+'%');setProgress(5+Math.round((m.progress||0)*90))}}
   });
-
-  document.getElementById("filter").value = "none";
-
-  rotation = 0;
-  customWidth = null;
-  customHeight = null;
-
-  updatePhoto();
+  const raw=(result.data.words||[]).filter(w=>w.text&&w.text.trim()&&w.confidence>25&&w.bbox);
+  words=raw.map((w,i)=>({
+   id:i,text:w.text.trim(),original:w.text.trim(),
+   x1:w.bbox.x0,y1:w.bbox.y0,x2:w.bbox.x1,y2:w.bbox.y1,
+   confidence:w.confidence,deleted:false,changed:false
+  })).filter(w=>(w.x2-w.x1)>2&&(w.y2-w.y1)>3);
+  selected=[];ocrReady=true;drawImage();drawHitLayer();
+  $('wordCount').textContent=words.length+' words detected';
+  $('addTextBtn').style.display='inline-block';
+  setProgress(100);setStatus(words.length? 'Tap a word to edit it. Long-press and drag the blue handles to select multiple words.':'No readable text found. Try a clearer image.');
+ }catch(err){console.error(err);setStatus('Text analysis failed. Check your internet connection and try again.')}
+ $('analyseBtn').disabled=false;
 }
 
-function applyResize() {
-  if (!originalImage) {
-    alert("Upload a photo first.");
-    return;
-  }
-
-  const w = parseInt(document.getElementById("width").value);
-  const h = parseInt(document.getElementById("height").value);
-
-  if (!w || !h || w < 1 || h < 1 || w > 10000 || h > 10000) {
-    alert("Enter valid width and height (1–10000 pixels).");
-    return;
-  }
-
-  customWidth = w;
-  customHeight = h;
-
-  alert("Resize settings applied. Download to save the resized image.");
+function estimateStyle(w){
+ const x=Math.max(0,Math.floor(w.x1)),y=Math.max(0,Math.floor(w.y1));
+ const width=Math.max(1,Math.floor(w.x2-w.x1)),height=Math.max(1,Math.floor(w.y2-w.y1));
+ const sample=ctx.getImageData(x,y,Math.min(width,canvas.width-x),Math.min(height,canvas.height-y)).data;
+ let r=0,g=0,b=0,n=0;
+ // Sample a narrow border around the detected word to estimate the local background.
+ const sx=Math.max(0,x-3),sy=Math.max(0,y-3),ex=Math.min(canvas.width,x+width+3),ey=Math.min(canvas.height,y+height+3);
+ const border=ctx.getImageData(sx,sy,ex-sx,ey-sy).data;
+ for(let yy=0;yy<ey-sy;yy++)for(let xx=0;xx<ex-sx;xx++){
+  if(xx>=3&&xx<width+3&&yy>=3&&yy<height+3)continue;
+  const k=(yy*(ex-sx)+xx)*4;r+=border[k];g+=border[k+1];b+=border[k+2];n++;
+ }
+ const bg=n?`rgb(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)})`:'#fff';
+ // Approximate foreground from the darkest/lightest pixels in the word crop.
+ let dark=0,light=0,dr=0,dg=0,db=0,lr=0,lg=0,lb=0;
+ for(let i=0;i<sample.length;i+=4){const lum=.299*sample[i]+.587*sample[i+1]+.114*sample[i+2];
+  if(lum<120){dark++;dr+=sample[i];dg+=sample[i+1];db+=sample[i+2]}
+  if(lum>180){light++;lr+=sample[i];lg+=sample[i+1];lb+=sample[i+2]}
+ }
+ const fg=dark>=light?(dark?`rgb(${Math.round(dr/dark)},${Math.round(dg/dark)},${Math.round(db/dark)})`:'#222'):(light?`rgb(${Math.round(lr/light)},${Math.round(lg/light)},${Math.round(lb/light)})`:'#fff');
+ return {bg,fg,fontSize:Math.max(8,height*.82),fontFamily:'Arial, sans-serif'};
 }
-
-function downloadPhoto() {
-  if (!originalImage) {
-    alert("Please upload a photo first.");
-    return;
-  }
-
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-
-  const img = new Image();
-
-  img.onload = function() {
-    let w = customWidth || img.naturalWidth;
-    let h = customHeight || img.naturalHeight;
-
-    if (rotation % 180 !== 0) {
-      canvas.width = h;
-      canvas.height = w;
-    } else {
-      canvas.width = w;
-      canvas.height = h;
-    }
-
-    ctx.translate(canvas.width / 2, canvas.height / 2);
-    ctx.rotate(rotation * Math.PI / 180);
-
-    const brightness = document.getElementById("brightness").value;
-    const contrast = document.getElementById("contrast").value;
-    const saturation = document.getElementById("saturation").value;
-    const blur = document.getElementById("blur").value;
-    const filter = document.getElementById("filter").value;
-
-    ctx.filter =
-      `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%) blur(${blur}px) ${filter}`;
-
-    ctx.drawImage(img, -w / 2, -h / 2, w, h);
-
-    canvas.toBlob(function(blob) {
-      if (!blob) {
-        alert("Could not create image. Try a smaller image.");
-        return;
-      }
-
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-
-      a.href = url;
-      a.download = "pixel-ai-edited.png";
-      a.click();
-
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }, "image/png");
-  };
-
-  img.src = originalImage;
+function fillWord(w){
+ const x=Math.max(0,Math.floor(w.x1-1)),y=Math.max(0,Math.floor(w.y1-1));
+ const width=Math.min(canvas.width-x,Math.ceil(w.x2-w.x1+2)),height=Math.min(canvas.height-y,Math.ceil(w.y2-w.y1+2));
+ const style=w.style||estimateStyle(w);
+ // A flat local fill is a best-effort removal; complex textured backgrounds cannot be perfectly reconstructed.
+ ctx.fillStyle=style.bg;ctx.fillRect(x,y,width,height);
 }
-
-
-
-async function aiMessage() {
-  const prompt = document.getElementById("prompt").value.trim();
-  const status = document.getElementById("aiStatus");
-
-  if (!originalImage) {
-    status.textContent = "Please upload a photo first.";
-    return;
+function drawImage(){
+ if(!originalImageData)return;
+ ctx.putImageData(originalImageData,0,0);
+ // Apply all edits from original each time so the same word can be edited repeatedly.
+ words.forEach(w=>{
+  if(!w.changed&&!w.deleted)return;
+  fillWord(w);
+  if(w.changed&&!w.deleted&&w.text){
+   const st=w.style||estimateStyle(w);ctx.save();ctx.fillStyle=st.fg;
+   ctx.font=`${st.fontSize}px ${st.fontFamily}`;ctx.textBaseline='middle';
+   ctx.fillText(w.text,w.x1, (w.y1+w.y2)/2, Math.max(w.x2-w.x1+30,40));ctx.restore();
   }
-
-  if (!prompt) {
-    status.textContent = "Please describe your desired edit.";
-    return;
-  }
-
-  status.textContent = "Preparing your photo...";
-
-  try {
-    const imageResponse = await fetch(originalImage);
-    const blob = await imageResponse.blob();
-
-    const imageBase64 = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-
-      reader.onloadend = () => {
-        resolve(reader.result.split(",")[1]);
-      };
-
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
-
-    status.textContent = "AI is editing your photo...";
-
-    const response = await fetch(
-      "https://pixel-ai-api.sagarmarata9.workers.dev",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          prompt: prompt,
-          imageBase64: imageBase64,
-          mimeType: blob.type || "image/png"
-        })
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.error || "AI editing failed.");
-    }
-
-    photo.src = "data:" + result.mimeType +
-      ";base64," + result.imageBase64;
-
-    photo.style.display = "block";
-    empty.style.display = "none";
-
-    status.textContent = "Your AI edited photo is ready!";
-
-  } catch (error) {
-    console.error(error);
-    status.textContent = "Error: " + error.message;
-  }
+ });
+ // Add visible plus markers where removed text used to be.
+ words.filter(w=>w.deleted).forEach(w=>{
+  const x=w.x1,y=w.y1;ctx.save();ctx.fillStyle='#1769e8';ctx.beginPath();ctx.arc(x+8,y+8,8,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='white';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+4,y+8);ctx.lineTo(x+12,y+8);ctx.moveTo(x+8,y+4);ctx.lineTo(x+8,y+12);ctx.stroke();ctx.restore();
+ });
 }
-
-
+function drawHitLayer(){
+ hctx.clearRect(0,0,hit.width,hit.height);
+ if(!ocrReady)return;
+ // Transparent hit regions only over OCR word boxes; no whole-image selection.
+ words.forEach(w=>{
+  if(w.deleted)return;
+  hctx.fillStyle=selected.includes(w.id)?'rgba(30,110,255,.22)':'rgba(30,110,255,.001)';
+  hctx.fillRect(w.x1,w.y1,w.x2-w.x1,w.y2-w.y1);
+  if(selected.includes(w.id)){hctx.strokeStyle='#1672ed';hctx.lineWidth=Math.max(1,canvas.width/700);hctx.strokeRect(w.x1,w.y1,w.x2-w.x1,w.y2-w.y1)}
+ });
+ if(selected.length){
+  const a=words.find(w=>w.id===selected[0]),b=words.find(w=>w.id===selected[selected.length-1]);
+  [a,b].filter(Boolean).forEach(w=>{hctx.fillStyle='#1672ed';hctx.beginPath();hctx.arc(w.x1,(w.y1+w.y2)/2,Math.max(7,canvas.width/90),0,Math.PI*2);hctx.fill()});
+ }
+}
+function coords(e){const r=hit.getBoundingClientRect();return{x:(e.clientX-r.left)*(hit.width/r.width),y:(e.clientY-r.top)*(hit.height/r.height)}}
+function wordAt(x,y){return words.find(w=>!w.deleted&&x>=w.x1-3&&x<=w.x2+3&&y>=w.y1-4&&y<=w.y2+4)}
+function hideMenu(){$('contextMenu').style.display='none'}
+function showMenu(e){
+ const m=$('contextMenu');m.style.display='flex';
+ const x=Math.min(window.innerWidth-m.offsetWidth-8,Math.max(8,e.clientX-50));
+ const y=Math.max(8,Math.min(window.innerHeight-m.offsetHeight-8,e.clientY-65));
+ m.style.left=x+'px';m.style.top=y+'px';
+}
+let pressTimer=null,longPressed=false;
+hit.addEventListener('pointerdown',e=>{
+ if(!ocrReady)return;
+ const p=coords(e),w=wordAt(p.x,p.y);if(!w)return;
+ longPressed=false;dragStart=w.id;
+ pressTimer=setTimeout(()=>{longPressed=true;selectRange(w.id,w.id);drawHitLayer();showMenu(e)},480);
+});
+hit.addEventListener('pointerup',e=>{
+ clearTimeout(pressTimer);
+ if(!ocrReady)return;
+ const p=coords(e),w=wordAt(p.x,p.y);
+ if(!w)return;
+ if(longPressed)return;
+ if(dragMode){dragMode=null;return}
+ selected=[w.id];drawHitLayer();showMenu(e);
+});
+hit.addEventListener('pointermove',e=>{
+ if(!dragStart||!e.buttons)return;
+ const p=coords(e),w=wordAt(p.x,p.y);
+ if(w&&w.id!==dragStart){longPressed=true;selectRange(dragStart,w.id);drawHitLayer()}
+});
+hit.addEventListener('pointercancel',()=>clearTimeout(pressTimer));
+function selectRange(a,b){
+ const lo=Math.min(a,b),hi=Math.max(a,b);
+ selected=words.filter(w=>!w.deleted&&w.id>=lo&&w.id<=hi).map(w=>w.id);
+}
+function selectedWords(){return words.filter(w=>selected.includes(w.id)&&!w.deleted)}
+$('editAction').onclick=()=>{
+ hideMenu();const arr=selectedWords();if(!arr.length)return;
+ editing=true;$('textInput').value=arr.map(w=>w.text).join(' ');
+ $('editPanel').style.display='block';$('textInput').focus();
+};
+$('textInput').addEventListener('input',()=>{
+ const arr=selectedWords();if(!arr.length)return;
+ snapshotIfNeeded();
+ const value=$('textInput').value;
+ if(arr.length===1){const w=arr[0];if(!w.style)w.style=estimateStyle(w);w.text=value;w.changed=true}
+ else{
+  // Multiple selected words are updated as one visual text run anchored at the first word.
+  const first=arr[0];arr.slice(1).forEach(w=>{w.deleted=true});
+  if(!first.style)first.style=estimateStyle(first);first.text=value;first.changed=true;
+ }
+ drawImage();drawHitLayer();
+});
+let lastSnapshot='';
+function snapshotIfNeeded(){const s=JSON.stringify(words.map(w=>[w.text,w.deleted,w.changed]));if(s!==lastSnapshot){history.push(s);lastSnapshot=s;$('undoBtn').disabled=false}}
+$('closeEdit').onclick=()=>{$('editPanel').style.display='none';editing=false;lastSnapshot='';drawImage();drawHitLayer()};
+$('restoreText').onclick=()=>{
+ const arr=selectedWords();arr.forEach(w=>{w.text=w.original;w.changed=false;w.deleted=false;w.style=null});
+ $('textInput').value=arr.map(w=>w.text).join(' ');drawImage();drawHitLayer();lastSnapshot='';
+};
+$('removeAction').onclick=()=>{
+ const arr=selectedWords();if(!arr.length)return;snapshot();arr.forEach(w=>{w.deleted=true;w.changed=false});
+ selected=[];hideMenu();drawImage();drawHitLayer();toast('Text removed. Tap the ＋ marker to add text.');
+};
+$('copyAction').onclick=async()=>{
+ const s=selectedWords().map(w=>w.text).join(' ');
+ try{await navigator.clipboard.writeText(s);toast('Copied')}catch(e){toast(s)}
+ hideMenu();
+};
+$('selectAllAction').onclick=()=>{selected=words.filter(w=>!w.deleted).map(w=>w.id);hideMenu();drawHitLayer();toast('All detected words selected')};
+$('addTextBtn').onclick=()=>{selected=[];$('textInput').value='';$('editPanel').style.display='block';$('textInput').focus();toast('Type text, then tap the image position to place it')};
+// Clicking a removed-word plus marker restores an editable text insertion point.
+hit.addEventListener('click',e=>{
+ if(!ocrReady)return;const p=coords(e);
+ const w=words.find(q=>q.deleted&&Math.hypot(p.x-(q.x1+8),p.y-(q.y1+8))<14);
+ if(w){selected=[w.id];w.deleted=false;w.text='';w.changed=true;w.style=estimateStyle(w);drawImage();drawHitLayer();$('textInput').value='';$('editPanel').style.display='block';$('textInput').focus()}
+});
+$('undoBtn').onclick=()=>{
+ if(!history.length)return;
+ const state=JSON.parse(history.pop());
+ state.forEach((s,i)=>{if(words[i]){words[i].text=s[0];words[i].deleted=s[1];words[i].changed=s[2]}});
+ $('undoBtn').disabled=!history.length;drawImage();drawHitLayer();lastSnapshot='';
+};
+$('downloadBtn').onclick=()=>{
+ drawImage();
+ canvas.toBlob(blob=>{if(!blob){toast('Could not export image');return}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='pixel-edited-image.png';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  toast('Original-resolution PNG downloaded');
+ },'image/png');
+};
+document.addEventListener('pointerdown',e=>{
+ if(!$('contextMenu').contains(e.target)&&e.target!==hit)hideMenu();
+});
+})();
 </script>
-
 </body>
 </html>
-
+    
